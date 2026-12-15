@@ -1,0 +1,200 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+
+/* Móvil horizontal: la altura no da para el mínimo de 560px del hero. */
+@custom-variant short-landscape (@media (orientation: landscape) and (max-height: 500px));
+
+/*
+ * Design tokens. En Tailwind v4 `@theme` es la configuración: cada token es una
+ * variable CSS y además genera sus utilidades (bg-background, text-display, px-gutter…).
+ * `static` publica todas las variables aunque ninguna clase las use todavía.
+ */
+@theme static {
+  /* Color: fondo oscuro neutro, tinta clara y un acento */
+  --color-background: #111110;
+  --color-surface: #1a1a18;
+  --color-foreground: #edebe6;
+  --color-muted: #a5a29a;
+  --color-line: #2e2d2a;
+  --color-accent: #c8a46a;
+  --color-cream: #fff7e2; /* texto sobre fotos y fondos claros */
+  --color-butter: #ffee8b; /* botón de menú */
+  --color-paper: #f9f5eb; /* fondo de las secciones claras (no es el cream del hero) */
+  --color-rust: #d95712; /* texto sobre paper */
+  --color-forest: #111b16; /* fondo de la sección de proyectos */
+  --color-pine: #143e2b; /* fondo del enlace a todo lo ancho */
+  --color-ink: #1d221c; /* trazo de las flechas en Figma */
+
+  /* Tipografía fluida: interpola entre 360 px y 1440 px de ancho */
+  --text-xs: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem);
+  --text-xs--line-height: 1.5;
+  --text-sm: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem);
+  --text-sm--line-height: 1.55;
+  --text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
+  --text-base--line-height: 1.65;
+  --text-lg: clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem);
+  --text-lg--line-height: 1.5;
+  --text-xl: clamp(1.375rem, 1.1667rem + 0.9259vw, 2rem);
+  --text-xl--line-height: 1.25;
+  --text-2xl: clamp(1.75rem, 1.3333rem + 1.8519vw, 3rem);
+  --text-2xl--line-height: 1.12;
+  --text-display: clamp(2.5rem, 1.3333rem + 5.1852vw, 6rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+
+  /* Nombres de proyecto: las mayúsculas necesitan algo de aire (ver ProjectTitle) */
+  --tracking-project: 0.04em;
+
+  /* Espaciado (se suma a la escala base de 0.25rem de Tailwind) */
+  --spacing-gutter: clamp(1.25rem, 0.4167rem + 3.7037vw, 3.75rem);
+  --spacing-stack: clamp(1.5rem, 1.1667rem + 1.4815vw, 2.5rem);
+  --spacing-section: clamp(4rem, 2rem + 8.8889vw, 10rem);
+  /* Margen superior de páginas sin hero: deja libre el botón de menú */
+  --spacing-page-top: clamp(6.5rem, 5rem + 6.6667vw, 10rem);
+
+  /* Botón de menú: 48px y 20px en móvil → 68px, top 52 y right 49 desde 1440px */
+  --spacing-menu: clamp(3rem, 2.536rem + 1.905vw, 4.25rem);
+  --spacing-menu-top: clamp(1.25rem, 0.507rem + 3.048vw, 3.25rem);
+  --spacing-menu-right: clamp(1.25rem, 0.577rem + 2.762vw, 3.0625rem);
+
+  /*
+   * Hero (frame de Figma 1920×1080).
+   * Monograma: 64vw en móvil, ~46vw en tablet, 34vw desde 1440px y nunca más alto que el 60%
+   * del viewport (0.89623 = 659.633 / 736.006, ancho/alto del SVG).
+   */
+  --spacing-monogram: min(
+    64vw,
+    max(34vw, min(8.91rem + 27.43vw, 12.29rem + 20.36vw)),
+    calc(60svh * 0.89623)
+  );
+  --spacing-hero-gap: clamp(1rem, 0.713rem + 1.176vw, 2.125rem);
+  --spacing-caption-x: clamp(1.25rem, 0.667rem + 2.593vw, 3rem);
+  --spacing-caption-y: clamp(1.25rem, 1.106rem + 0.641vw, 1.875rem);
+  --spacing-caption-rule: 10.41rem;
+  --text-tagline: clamp(0.875rem, 0.742rem + 0.59vw, 1.5rem);
+  --text-tagline--line-height: 1.3;
+  --text-caption-meta: clamp(0.875rem, 0.817rem + 0.256vw, 1.125rem);
+  --text-caption-meta--line-height: 1.3;
+  --text-caption-title: clamp(1rem, 0.861rem + 0.618vw, 1.625rem);
+  --text-caption-title--line-height: 1.3;
+  /*
+   * "Introducing The Practice" (frame de Figma 1920×774). Todo interpola entre 360 y 1920 px.
+   * El texto va en vw puro por encima de 794px para conservar los cortes de línea de Figma.
+   */
+  --text-intro: clamp(1.375rem, 2.77vw, 4rem);
+  --text-intro--line-height: 1.25;
+  --text-section-label: clamp(0.875rem, 0.742rem + 0.59vw, 1.5rem);
+  --text-section-label--line-height: 1.26;
+  --spacing-label-top: clamp(1.25rem, 0.745rem + 2.244vw, 3.4375rem);
+  --spacing-label-right: clamp(1.25rem, 0.731rem + 2.308vw, 3.5rem);
+  --spacing-intro-top: clamp(4rem, 2.601rem + 6.218vw, 10.0625rem);
+  --spacing-intro-bottom: clamp(3.5rem, 2.144rem + 6.026vw, 9.375rem);
+
+  /* Ancho de la caja de texto en Figma (1687px / 53.2px): fija los cortes de línea */
+  --container-intro: 31.71em;
+
+  /* "Projects" (frame de Figma de 1920px de ancho) */
+  --text-section-title: clamp(2.5rem, 3.87vw, 5rem);
+  --text-section-title--line-height: 1.1;
+  --text-section-sub: clamp(0.9375rem, 1.25vw, 1.5rem);
+  --text-section-sub--line-height: 1.26;
+  /* cqi = ancho de la tarjeta: 56.7px cuando mide 789px */
+  --text-card-title: clamp(1.5rem, 7.2cqi, 4rem);
+  --text-card-title--line-height: 1.25;
+  --spacing-wide-gutter: clamp(1.25rem, 4.8vw, 6rem);
+  --spacing-projects-top: clamp(2rem, 2.4vw, 3rem);
+  --spacing-projects-bottom: clamp(4rem, 6.25vw, 7.5rem);
+  --spacing-projects-head: clamp(1rem, 0.798rem + 0.897vw, 1.875rem);
+  --spacing-projects-grid: clamp(2rem, 2.8vw, 3.5rem);
+  --spacing-projects-col: clamp(1.5rem, 7.9vw, 10rem);
+  --spacing-projects-row: clamp(3rem, 5.8vw, 7.5rem);
+
+  /* Enlace a todo lo ancho: como el título de sección, pero en móvil baja hasta 28px */
+  --text-banner: clamp(1.75rem, 3.87vw, 5rem);
+  --text-banner--line-height: 1.25;
+  --spacing-banner-y: clamp(1.75rem, 2.35vw, 3rem);
+
+  /* "Latest News" (frame de Figma 1920×1026) */
+  --spacing-news-gutter: clamp(1.25rem, 4.2vw, 6rem);
+  --spacing-news-top: clamp(2rem, 2.9vw, 3.5rem);
+  --spacing-news-bottom: clamp(4rem, 6.25vw, 7.5rem);
+  --spacing-news-head: clamp(2rem, 3.125vw, 3.75rem);
+  --spacing-news-gap: clamp(1rem, 1.5625vw, 2.5rem);
+  /* 501px a 1920; en móvil deja asomar la siguiente */
+  --spacing-news-card: max(26.1vw, min(78vw, 20rem));
+  --text-news-tag: clamp(0.8125rem, 0.9375vw, 1.125rem);
+  --text-news-tag--line-height: 1.26;
+  --text-news-title: clamp(1.125rem, 1.26vw, 1.625rem);
+  --text-news-title--line-height: 1.25;
+
+  --container-site: 100rem;
+  --container-prose: 42rem;
+
+  /* Radios */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Easings (espejo de src/lib/motion/tokens.ts) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * Las variables las define next/font en <html> (src/fonts). `reference` evita que Tailwind
+ * las vuelva a declarar en :root apuntando a sí mismas.
+ */
+@theme inline reference {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+:root {
+  /* Duraciones (espejo de src/lib/motion/tokens.ts). Uso: duration-(--duration-fast) */
+  --duration-instant: 150ms;
+  --duration-fast: 300ms;
+  --duration-base: 600ms;
+  --duration-slow: 900ms;
+  --duration-slower: 1400ms;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-light;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

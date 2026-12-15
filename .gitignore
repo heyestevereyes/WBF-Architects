@@ -1,0 +1,30 @@
+# dependencias
+/node_modules
+/.pnpm-store
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# sanity
+/.sanity/
+/dist/
+/sanity/schema.json
+
+# fotografía original del cliente (las copias que usa el sitio están en public/images)
+/projects/
+
+# variables de entorno
+.env
+.env*.local
+
+# despliegue
+.vercel
+
+# varios
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
