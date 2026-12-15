@@ -1,10 +1,11 @@
 import Link from 'next/link'
 
-import { ContentImage } from '@/components/ui/ContentImage'
 import { Monogram } from '@/components/ui/Monogram'
 import { ProjectTitle } from '@/components/ui/ProjectTitle'
 import { cleanText } from '@/lib/data/text'
 import type { HomePage } from '@/lib/data/types'
+
+import { HeroMedia } from './HeroMedia'
 
 type HeroProps = HomePage['hero'] & { tagline: string }
 
@@ -12,13 +13,12 @@ type HeroProps = HomePage['hero'] & { tagline: string }
  * Tres filas (1fr · auto · 1fr): el monograma queda centrado y el pie de foto vive en su propia
  * fila, así que nunca pueden encimarse.
  */
-export function Hero({ heroImage, heroProject, tagline }: HeroProps) {
+export function Hero({ heroImage, heroProject, video, tagline }: HeroProps) {
   return (
     <section className="relative grid h-svh min-h-140 grid-cols-1 grid-rows-[1fr_auto_1fr] overflow-hidden bg-surface short-landscape:min-h-0">
-      <ContentImage
+      <HeroMedia
         image={heroImage}
-        fill
-        eager
+        video={video}
         // Con object-cover en vertical la foto se pinta mucho más ancha que la pantalla.
         sizes={`max(100vw, ${Math.ceil((heroImage.width / heroImage.height) * 100)}vh)`}
       />

@@ -1,23 +1,38 @@
 'use client'
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 
 type Menu = {
   isOpen: boolean
   open: () => void
   close: () => void
   toggle: () => void
+  /** El botón de menú: el drawer anima sus líneas y le devuelve el foco al cerrarse. */
+  buttonRef: RefObject<HTMLButtonElement | null>
 }
 
 const MenuContext = createContext<Menu | null>(null)
 
-/** Estado del menú del sitio. El drawer (todavía sin construir) lo consumirá con useMenu(). */
+/** Estado del menú del sitio: lo comparten MenuButton y SideDrawer. */
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const open = useCallback(() => setIsOpen(true), [])
   const close = useCallback(() => setIsOpen(false), [])
   const toggle = useCallback(() => setIsOpen((value) => !value), [])
-  const menu = useMemo(() => ({ isOpen, open, close, toggle }), [isOpen, open, close, toggle])
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menu = useMemo(
+    () => ({ isOpen, open, close, toggle, buttonRef }),
+    [isOpen, open, close, toggle],
+  )
 
   return <MenuContext value={menu}>{children}</MenuContext>
 }

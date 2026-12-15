@@ -47,14 +47,14 @@ export type AboutPage = {
   image: SiteImage | null
 }
 
-export type SocialLink = { key: string; platform: string; url: string }
-
 export type SiteSettings = {
   tagline: string
   contactEmail: string | null
   phone: string | null
+  phoneLink: string | null
   address: string | null
-  socialLinks: SocialLink[]
+  instagramUrl: string | null
+  linkedinUrl: string | null
   seoTitle: string
   seoDescription: string
   ogImage: { url: string; alt: string } | null

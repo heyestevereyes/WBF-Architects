@@ -95,17 +95,13 @@ async function seed() {
       heroProject: { _type: 'reference', _ref: documentId(homePage.hero.heroProject.slug) },
     },
     intro: homePage.intro,
+    contactImage: await image(homePage.contactImage),
   })
 
   await save({
     _id: 'siteSettings',
     _type: 'siteSettings',
     ...siteSettings,
-    socialLinks: siteSettings.socialLinks?.map((link, index) => ({
-      _key: `social-${index}`,
-      _type: 'socialLink',
-      ...link,
-    })),
     ogImage: siteSettings.ogImage && (await image(siteSettings.ogImage)),
   })
 }

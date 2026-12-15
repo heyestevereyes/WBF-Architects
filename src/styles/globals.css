@@ -24,6 +24,7 @@
   --color-forest: #111b16; /* fondo de la sección de proyectos */
   --color-pine: #143e2b; /* fondo del enlace a todo lo ancho */
   --color-ink: #1d221c; /* trazo de las flechas en Figma */
+  --color-ember: #782a00; /* labels y líneas del formulario, sobre rust */
 
   /* Tipografía fluida: interpola entre 360 px y 1440 px de ancho */
   --text-xs: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem);
@@ -56,6 +57,22 @@
   --spacing-menu: clamp(3rem, 2.536rem + 1.905vw, 4.25rem);
   --spacing-menu-top: clamp(1.25rem, 0.507rem + 3.048vw, 3.25rem);
   --spacing-menu-right: clamp(1.25rem, 0.577rem + 2.762vw, 3.0625rem);
+
+  /*
+   * Drawer del menú (Figma 548×1080 con viewport de 1920). El ancho sigue al viewport; las medidas
+   * verticales siguen a la altura (svh) para que el menú quepa también en móvil horizontal.
+   */
+  --spacing-drawer: clamp(22.5rem, 28.5vw, 37.5rem);
+  --spacing-drawer-x: 2.25rem;
+  --spacing-drawer-top: clamp(6rem, 16svh, 10.8125rem);
+  --spacing-drawer-gap: clamp(1rem, 4.45svh, 3rem);
+  --spacing-drawer-social: clamp(1.5rem, 4.9svh, 3.3125rem);
+  /* 13cqi (ancho del panel): "THE PRACTICE" mide 6.125em y en un panel de 360px solo caben 288px. */
+  --text-drawer-nav: clamp(2rem, min(4.45svh, 13cqi), 3rem);
+  --text-drawer-nav--line-height: 1.208;
+  --text-drawer-social: 0.9803rem;
+  --text-drawer-contact: 1.125rem;
+  --text-drawer-contact--line-height: 1.28;
 
   /*
    * Hero (frame de Figma 1920×1080).
@@ -127,6 +144,34 @@
   --text-news-title: clamp(1.125rem, 1.26vw, 1.625rem);
   --text-news-title--line-height: 1.25;
 
+  /*
+   * "Contact" (mitad izquierda del frame de Figma: 960px). Todo va en cqi respecto al panel,
+   * así mantiene las proporciones a media pantalla y a pantalla completa.
+   */
+  --text-contact-title: 24.5cqi;
+  --text-contact-title--line-height: 0.85;
+  --text-contact-info: clamp(0.9375rem, 2.5cqi, 1.5rem);
+  --text-contact-field: clamp(1.75rem, 6.15cqi, 4rem);
+  --text-contact-label: clamp(0.8125rem, 1.6cqi, 1rem); /* label ya flotando */
+  --text-contact-error: clamp(0.8125rem, 1.6cqi, 0.9375rem);
+  --text-contact-consent: clamp(0.875rem, 1.875cqi, 1.125rem);
+  --text-contact-button: clamp(1.125rem, 3.2cqi, 2rem);
+  --spacing-contact-left: max(1.25rem, 5.2cqi);
+  --spacing-contact-right: max(1.25rem, 4.6cqi);
+  --spacing-contact-bottom: max(2rem, 5.73cqi);
+
+  /* Footer (frame de Figma 1920×686). Textos 24px y 18px en 1920. */
+  --text-footer: clamp(1rem, 1.25vw, 1.5rem);
+  --text-footer--line-height: normal;
+  --text-footer-small: clamp(0.8125rem, 0.94vw, 1.125rem);
+  --text-footer-small--line-height: normal;
+  --spacing-footer-x: clamp(1.25rem, 2.1vw, 2.5rem);
+  --spacing-footer-right: clamp(1.25rem, 2.34vw, 2.8125rem); /* en Figma, 45px a la derecha */
+  --spacing-footer-top: clamp(1.25rem, 1.93vw, 2.3125rem);
+  --spacing-footer-bottom: clamp(1.25rem, 1.6vw, 1.9375rem);
+  --spacing-footer-gap: clamp(2rem, 5vw, 3.5rem); /* entre bloques en el pie apilado */
+  --spacing-footer-copy: clamp(1.25rem, 2.7vw, 3.25rem); /* contacto → copyright */
+
   --container-site: 100rem;
   --container-prose: 42rem;
 
@@ -162,6 +207,11 @@
 }
 
 @layer base {
+  /* Con el menú abierto la página no se desplaza y su barra desaparece: sin esto todo saltaría ~15px. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-background font-sans text-base text-foreground antialiased;
   }

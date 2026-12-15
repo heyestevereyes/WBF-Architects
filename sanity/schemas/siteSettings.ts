@@ -1,5 +1,5 @@
 import { CogIcon } from '@sanity/icons/Cog'
-import { defineArrayMember, defineField, defineType } from 'sanity'
+import { defineField, defineType } from 'sanity'
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -24,54 +24,60 @@ export const siteSettings = defineType({
       title: 'Correo de contacto',
       type: 'string',
       fieldset: 'contact',
-      description: 'Se muestra en la página de contacto y en el pie.',
+      description: 'Se muestra en el pie y en la sección de contacto.',
       validation: (rule) => rule.required().email(),
+    }),
+    defineField({
+      name: 'careersUrl',
+      title: 'Enlace de empleo',
+      type: 'url',
+      fieldset: 'contact',
+      initialValue: '/careers',
+      description:
+        'Adónde lleva “careers page” en la sección de contacto: /careers o una dirección completa (https://…).',
+      validation: (rule) => rule.required().uri({ allowRelative: true, scheme: ['https', 'http'] }),
     }),
     defineField({
       name: 'phone',
       title: 'Teléfono',
       type: 'string',
       fieldset: 'contact',
-      description: 'Con prefijo internacional, p. ej. +44 1225 000000.',
+      description: 'Tal como se verá, p. ej. 01 225 33 72 73.',
+    }),
+    defineField({
+      name: 'phoneLink',
+      title: 'Teléfono para el enlace',
+      type: 'string',
+      fieldset: 'contact',
+      description:
+        'El mismo número sin espacios y con prefijo internacional, p. ej. +441225337273. Es el que marca el móvil al pulsarlo.',
+      validation: (rule) =>
+        rule
+          .regex(/^\+\d{8,15}$/, { name: 'teléfono internacional' })
+          .error('Usa el formato +441225337273.'),
     }),
     defineField({
       name: 'address',
       title: 'Dirección postal',
-      type: 'text',
-      rows: 4,
+      type: 'string',
       fieldset: 'contact',
-      description: 'Una línea por cada parte de la dirección.',
+      description: 'En una sola línea, p. ej. 6 Old King Street, Bath, BA1 2JW.',
     }),
     defineField({
-      name: 'socialLinks',
-      title: 'Redes sociales',
-      type: 'array',
-      description: 'Se muestran en el pie y en la página de contacto.',
-      of: [
-        defineArrayMember({
-          name: 'socialLink',
-          title: 'Red social',
-          type: 'object',
-          fields: [
-            defineField({
-              name: 'platform',
-              title: 'Red',
-              type: 'string',
-              description: 'Elige la plataforma.',
-              options: { list: ['Instagram', 'LinkedIn', 'Facebook', 'Pinterest', 'Houzz'] },
-              validation: (rule) => rule.required(),
-            }),
-            defineField({
-              name: 'url',
-              title: 'Enlace al perfil',
-              type: 'url',
-              description: 'La dirección completa, empezando por https://',
-              validation: (rule) => rule.required().uri({ scheme: ['https', 'http'] }),
-            }),
-          ],
-          preview: { select: { title: 'platform', subtitle: 'url' } },
-        }),
-      ],
+      name: 'instagramUrl',
+      title: 'Instagram',
+      type: 'url',
+      fieldset: 'contact',
+      description: 'Enlace al perfil, empezando por https://. Si lo dejas vacío, no se muestra.',
+      validation: (rule) => rule.uri({ scheme: ['https', 'http'] }),
+    }),
+    defineField({
+      name: 'linkedinUrl',
+      title: 'LinkedIn',
+      type: 'url',
+      fieldset: 'contact',
+      description: 'Enlace al perfil, empezando por https://. Si lo dejas vacío, no se muestra.',
+      validation: (rule) => rule.uri({ scheme: ['https', 'http'] }),
     }),
     defineField({
       name: 'seoTitle',

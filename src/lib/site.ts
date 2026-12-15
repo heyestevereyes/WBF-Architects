@@ -5,9 +5,4 @@ export const siteConfig = {
   description: 'Architecture practice.',
   tagline: 'Watson, Bertram & Fell Architects',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
-  nav: [
-    { label: 'Projects', href: '/projects' },
-    { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' },
-  ],
 } as const

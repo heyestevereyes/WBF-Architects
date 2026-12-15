@@ -2,7 +2,11 @@ import { cleanText } from '@/lib/data/text'
 import type { SiteSettings } from '@/lib/data/types'
 
 export function ContactDetails({ settings }: { settings: SiteSettings }) {
-  const { address, contactEmail, phone, socialLinks = [] } = settings
+  const { address, contactEmail, phone, phoneLink, instagramUrl, linkedinUrl } = settings
+  const social = [
+    { platform: 'Instagram', url: instagramUrl },
+    { platform: 'LinkedIn', url: linkedinUrl },
+  ].filter((link) => link.url)
 
   return (
     <div className="space-y-4">
@@ -19,7 +23,7 @@ export function ContactDetails({ settings }: { settings: SiteSettings }) {
         {phone && (
           <p>
             <a
-              href={`tel:${cleanText(phone).replace(/[^+\d]/g, '')}`}
+              href={`tel:${phoneHref(phone, phoneLink)}`}
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
               {phone}
@@ -27,12 +31,12 @@ export function ContactDetails({ settings }: { settings: SiteSettings }) {
           </p>
         )}
       </address>
-      {socialLinks.length > 0 && (
+      {social.length > 0 && (
         <ul className="flex flex-wrap gap-x-4">
-          {socialLinks.map(({ platform, url }) => (
-            <li key={url}>
+          {social.map(({ platform, url }) => (
+            <li key={platform}>
               <a
-                href={cleanText(url)}
+                href={cleanText(url!)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center underline underline-offset-4"
@@ -45,4 +49,9 @@ export function ContactDetails({ settings }: { settings: SiteSettings }) {
       )}
     </div>
   )
+}
+
+/** El número "para el enlace" si existe; si no, el mostrado sin espacios. */
+export function phoneHref(phone: string, phoneLink?: string) {
+  return cleanText(phoneLink || phone).replace(/[^+\d]/g, '')
 }

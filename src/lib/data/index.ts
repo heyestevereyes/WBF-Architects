@@ -7,6 +7,7 @@ import 'server-only'
 import { aboutPage } from '@content/aboutPage'
 import { categories } from '@content/categories'
 import { homePage } from '@content/homePage'
+import { navigation } from '@content/navigation'
 import { posts } from '@content/posts'
 import { projects } from '@content/projects'
 import { siteSettings } from '@content/siteSettings'
@@ -16,6 +17,7 @@ import type {
   Category,
   HomePage,
   ImageAsset,
+  NavLink,
   Post,
   Project,
   SiteSettings,
@@ -53,6 +55,11 @@ export async function getHomePage(): Promise<HomePage> {
 
 export async function getAboutPage(): Promise<AboutPage> {
   return aboutPage
+}
+
+/** Enlaces del menú y del pie, en el orden en que se muestran. */
+export async function getNavigation(): Promise<NavLink[]> {
+  return navigation
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

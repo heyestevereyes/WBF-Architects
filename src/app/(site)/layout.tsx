@@ -5,9 +5,11 @@ import { Footer } from '@/components/layout/Footer'
 import { MenuButton } from '@/components/layout/MenuButton'
 import { MenuProvider } from '@/components/layout/MenuProvider'
 import { PreviewMode } from '@/components/layout/PreviewMode'
+import { SideDrawer } from '@/components/layout/SideDrawer'
+import { phoneHref } from '@/components/ui/ContactDetails'
 import { fontDisplay, fontSans } from '@/fonts'
 import { MotionProvider } from '@/lib/motion/MotionProvider'
-import { getSiteSettings } from '@/lib/data'
+import { getNavigation, getSiteSettings } from '@/lib/data'
 import { isPreview } from '@/lib/data/preview'
 import { cleanText } from '@/lib/data/text'
 import { buildMetadata } from '@/lib/metadata'
@@ -32,8 +34,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#111110', colorScheme: 'dark' }
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const settings = await getSiteSettings()
+  const [settings, navigation] = await Promise.all([getSiteSettings(), getNavigation()])
   const preview = await isPreview()
+  const { contactEmail, phone, phoneLink, address, instagramUrl, linkedinUrl } = settings
+  // Iconos de Figma: 19.8px y 15.7px sobre un texto de 15.7px.
+  const socials = [
+    { name: 'Instagram', url: instagramUrl, icon: '/icons/instagram-butter.svg', size: '1.264em' },
+    { name: 'LinkedIn', url: linkedinUrl, icon: '/icons/linkedin-butter.svg', size: '1em' },
+  ].flatMap(({ url, ...social }) => (url ? [{ ...social, href: cleanText(url) }] : []))
 
   return (
     <html lang="en" className={`${fontSans.variable} ${fontDisplay.variable}`}>
@@ -47,10 +55,20 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <MotionProvider>
           <MenuProvider>
             <MenuButton />
+            <SideDrawer
+              navigation={navigation}
+              socials={socials}
+              contact={{
+                email: cleanText(contactEmail),
+                phone,
+                phoneHref: phone ? phoneHref(phone, phoneLink) : undefined,
+                address,
+              }}
+            />
             <main id="main" tabIndex={-1} className="flex-1">
               {children}
             </main>
-            <Footer settings={settings} />
+            <Footer settings={settings} navigation={navigation} />
           </MenuProvider>
         </MotionProvider>
         {preview && <PreviewMode />}

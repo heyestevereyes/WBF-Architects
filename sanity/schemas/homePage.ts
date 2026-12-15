@@ -59,6 +59,14 @@ export const homePage = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'contactImage',
+      title: 'Foto de contacto',
+      type: 'imageWithAlt',
+      description:
+        'La foto junto al formulario de contacto. Ideal: casi cuadrada y de al menos 1600 px de ancho.',
+      validation: (rule) => rule.required().assetRequired(),
+    }),
   ],
   preview: {
     select: { media: 'hero.heroImage' },

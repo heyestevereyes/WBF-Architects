@@ -16,8 +16,8 @@ next-env.d.ts
 /projects/
 
 # variables de entorno
-.env
-.env*.local
+.env*
+!.env.example
 
 # despliegue
 .vercel

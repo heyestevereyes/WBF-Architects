@@ -58,14 +58,12 @@ export type SiteSettings = {
   _rev: string
   tagline?: string
   contactEmail?: string
+  careersUrl?: string
   phone?: string
+  phoneLink?: string
   address?: string
-  socialLinks?: Array<{
-    platform?: 'Instagram' | 'LinkedIn' | 'Facebook' | 'Pinterest' | 'Houzz'
-    url?: string
-    _type: 'socialLink'
-    _key: string
-  }>
+  instagramUrl?: string
+  linkedinUrl?: string
   seoTitle?: string
   seoDescription?: string
   ogImage?: ImageWithAlt
@@ -104,6 +102,7 @@ export type HomePage = {
     label?: string
     paragraphs?: Array<string>
   }
+  contactImage?: ImageWithAlt
 }
 
 export type Project = {
@@ -423,14 +422,16 @@ export type ABOUT_PAGE_QUERY_RESULT = {
 
 // Source: src/lib/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0] {    tagline,    contactEmail,    phone,    address,    socialLinks[]{ _key, platform, url },    seoTitle,    seoDescription,    "ogImage": ogImage{  alt,  crop,  hotspot,  "asset": asset->{    _id,    "lqip": metadata.lqip,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height,    "aspectRatio": metadata.dimensions.aspectRatio  }}  }
+// Query: *[_id == "siteSettings"][0] {    tagline,    contactEmail,    phone,    phoneLink,    address,    instagramUrl,    linkedinUrl,    seoTitle,    seoDescription,    "ogImage": ogImage{  alt,  crop,  hotspot,  "asset": asset->{    _id,    "lqip": metadata.lqip,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height,    "aspectRatio": metadata.dimensions.aspectRatio  }}  }
 export type SITE_SETTINGS_QUERY_RESULT =
   | {
       tagline: null
       contactEmail: null
       phone: null
+      phoneLink: null
       address: null
-      socialLinks: null
+      instagramUrl: null
+      linkedinUrl: null
       seoTitle: null
       seoDescription: null
       ogImage: null
@@ -439,12 +440,10 @@ export type SITE_SETTINGS_QUERY_RESULT =
       tagline: string | null
       contactEmail: string | null
       phone: string | null
+      phoneLink: string | null
       address: string | null
-      socialLinks: Array<{
-        _key: string
-        platform: 'Facebook' | 'Houzz' | 'Instagram' | 'LinkedIn' | 'Pinterest' | null
-        url: string | null
-      }> | null
+      instagramUrl: string | null
+      linkedinUrl: string | null
       seoTitle: string | null
       seoDescription: string | null
       ogImage: {
@@ -471,7 +470,7 @@ declare global {
     '\n  *[_type == "project" && defined(slug.current)]{ "slug": slug.current }\n': PROJECT_SLUGS_QUERY_RESULT
     '\n  *[_id == "homePage"][0] {\n    "image": hero.heroImage{\n  alt,\n  crop,\n  hotspot,\n  "asset": asset->{\n    _id,\n    "lqip": metadata.lqip,\n    "width": metadata.dimensions.width,\n    "height": metadata.dimensions.height,\n    "aspectRatio": metadata.dimensions.aspectRatio\n  }\n},\n    "project": hero.heroProject->{ title, "slug": slug.current, location }\n  }\n': HOME_PAGE_QUERY_RESULT
     '\n  *[_type == "aboutPage" && _id == "aboutPage"][0] {\n    title,\n    intro,\n    body,\n    "image": image{\n  alt,\n  crop,\n  hotspot,\n  "asset": asset->{\n    _id,\n    "lqip": metadata.lqip,\n    "width": metadata.dimensions.width,\n    "height": metadata.dimensions.height,\n    "aspectRatio": metadata.dimensions.aspectRatio\n  }\n}\n  }\n': ABOUT_PAGE_QUERY_RESULT
-    '\n  *[_id == "siteSettings"][0] {\n    tagline,\n    contactEmail,\n    phone,\n    address,\n    socialLinks[]{ _key, platform, url },\n    seoTitle,\n    seoDescription,\n    "ogImage": ogImage{\n  alt,\n  crop,\n  hotspot,\n  "asset": asset->{\n    _id,\n    "lqip": metadata.lqip,\n    "width": metadata.dimensions.width,\n    "height": metadata.dimensions.height,\n    "aspectRatio": metadata.dimensions.aspectRatio\n  }\n}\n  }\n': SITE_SETTINGS_QUERY_RESULT
+    '\n  *[_id == "siteSettings"][0] {\n    tagline,\n    contactEmail,\n    phone,\n    phoneLink,\n    address,\n    instagramUrl,\n    linkedinUrl,\n    seoTitle,\n    seoDescription,\n    "ogImage": ogImage{\n  alt,\n  crop,\n  hotspot,\n  "asset": asset->{\n    _id,\n    "lqip": metadata.lqip,\n    "width": metadata.dimensions.width,\n    "height": metadata.dimensions.height,\n    "aspectRatio": metadata.dimensions.aspectRatio\n  }\n}\n  }\n': SITE_SETTINGS_QUERY_RESULT
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -13,6 +13,20 @@ export const homePage: HomePage = {
       { x: 0.28, y: 0.5 },
     ),
     heroProject,
+    // Versiones de public/videos/hero (ver scripts de ffmpeg en CLAUDE.md). Los móviles y tablets
+    // (<1024px) descargan la de 720p; el resto, AV1 en WebM si el navegador lo soporta o H.264.
+    video: {
+      sources: [
+        {
+          src: '/videos/hero/hero-1080.webm',
+          type: 'video/webm; codecs="av01.0.08M.08"',
+          media: '(min-width: 1024px)',
+        },
+        { src: '/videos/hero/hero-1080.mp4', type: 'video/mp4', media: '(min-width: 1024px)' },
+        { src: '/videos/hero/hero-720.mp4', type: 'video/mp4', media: '(max-width: 1023px)' },
+      ],
+      poster: { src: '/videos/hero/hero-poster.jpg', width: 1920, height: 1080 },
+    },
   },
   intro: {
     label: 'Introducing The Practice',
@@ -21,4 +35,9 @@ export const homePage: HomePage = {
       'Director and principal architect, Mark Watson, leads a team of eight individuals, with particular expertise working on listed properties and building in sensitive areas.',
     ],
   },
+  // Recorte 960×1030 de la foto del diseño de Figma, con su mismo encuadre.
+  contactImage: image(
+    '/images/site/contact.jpg',
+    'Architects reviewing sketches and material samples at the studio',
+  ),
 }

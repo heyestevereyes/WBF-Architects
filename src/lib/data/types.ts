@@ -53,15 +53,34 @@ export type Post = {
 }
 
 /** sanity/schemas/homePage.ts */
+/** Una versión del video de la portada. `media` decide en qué pantallas se usa. */
+export type VideoSource = {
+  src: string
+  /** Con códec si hace falta (`video/webm; codecs="av01.0.08M.08"`): el navegador descarta lo que no soporta. */
+  type: string
+  media?: string
+}
+
+export type HeroVideo = {
+  /** En orden de preferencia: el navegador usa la primera que le sirva. */
+  sources: VideoSource[]
+  /** Primer fotograma del video. */
+  poster: { src: string; width: number; height: number }
+}
+
 export type HomePage = {
   hero: {
+    /** Foto del hero; es el respaldo cuando no hay video o no debe reproducirse. */
     heroImage: ImageAsset
     heroProject: Project
+    video?: HeroVideo
   }
   intro: {
     label: string
     paragraphs: string[]
   }
+  /** Foto de la mitad derecha de la sección de contacto. */
+  contactImage: ImageAsset
 }
 
 /** sanity/schemas/aboutPage.ts */
@@ -72,18 +91,26 @@ export type AboutPage = {
   body?: RichText
 }
 
-export type SocialLink = {
-  platform: 'Instagram' | 'LinkedIn' | 'Facebook' | 'Pinterest' | 'Houzz'
-  url: string
+/** Enlace de la navegación principal (drawer y pie). */
+export type NavLink = {
+  label: string
+  /** Ruta interna del sitio. */
+  href: string
 }
 
 /** sanity/schemas/siteSettings.ts */
 export type SiteSettings = {
   tagline: string
   contactEmail: string
+  /** Ruta del sitio (/careers) o URL completa. */
+  careersUrl: string
+  /** Como se muestra: "01 225 33 72 73". */
   phone?: string
+  /** Para el enlace tel: sin espacios y con prefijo: "+441225337273". */
+  phoneLink?: string
   address?: string
-  socialLinks?: SocialLink[]
+  instagramUrl?: string
+  linkedinUrl?: string
   seoTitle?: string
   seoDescription?: string
   ogImage?: ImageAsset

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { ContactSection } from '@/components/sections/ContactSection'
 import { FeaturedProjects } from '@/components/sections/home/FeaturedProjects'
 import { Hero } from '@/components/sections/home/Hero'
 import { IntroPractice } from '@/components/sections/home/IntroPractice'
@@ -22,6 +23,7 @@ export default async function HomeRoute() {
       <FeaturedProjects />
       <FullWidthLink href="/projects" label="View All Projects" />
       <LatestNews />
+      <ContactSection />
     </>
   )
 }

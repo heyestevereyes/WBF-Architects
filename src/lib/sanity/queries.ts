@@ -71,8 +71,10 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
     tagline,
     contactEmail,
     phone,
+    phoneLink,
     address,
-    socialLinks[]{ _key, platform, url },
+    instagramUrl,
+    linkedinUrl,
     seoTitle,
     seoDescription,
     "ogImage": ogImage{${imageFields}}

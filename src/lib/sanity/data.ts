@@ -127,10 +127,10 @@ export const getSiteSettings = cache(
       tagline: data?.tagline || siteConfig.tagline,
       contactEmail: data?.contactEmail ?? null,
       phone: data?.phone ?? null,
+      phoneLink: data?.phoneLink ?? null,
       address: data?.address ?? null,
-      socialLinks: (data?.socialLinks ?? []).flatMap(({ _key, platform, url }) =>
-        platform && url ? [{ key: _key, platform, url }] : [],
-      ),
+      instagramUrl: data?.instagramUrl ?? null,
+      linkedinUrl: data?.linkedinUrl ?? null,
       seoTitle: data?.seoTitle || siteConfig.name,
       seoDescription: data?.seoDescription || siteConfig.description,
       ogImage: ogImageUrl ? { url: ogImageUrl, alt: data?.ogImage?.alt ?? siteConfig.name } : null,

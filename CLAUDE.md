@@ -11,19 +11,30 @@ locales en `content/` y el sitio funciona sin ninguna variable de entorno.
 
 **Secciones del Homepage terminadas:**
 
-- Hero.
+- Hero, con video de fondo (`HeroMedia`; ver «Video del hero»).
 - «Introducing The Practice» (`IntroPractice`), con image trail que responde a la velocidad del cursor
   (`ImageTrail`).
 - «Projects» (`FeaturedProjects`): grid con hover reveal de 3 imágenes (`HoverReveal`).
 - Botón «View All Projects» (`ui/FullWidthLink`).
 - «Latest News» (`LatestNews`): carrusel infinito con Embla. Sus noticias son placeholder y las
   tarjetas no enlazan hasta que exista el blog.
+- «Contact» (`ContactSection`, reutilizable en `/contact`): panel `rust` con formulario de etiquetas
+  flotantes y foto a sangre. El envío solo valida y registra en consola.
+- Footer global (`layout/Footer`): textura de piedra con el monograma WB&F, navegación, redes y
+  contacto; apilado por debajo de 1280px.
+- Menú drawer (`layout/SideDrawer`): panel lateral `pine` que abre el `MenuButton`, que se convierte en una X.
+  Una línea de tiempo de GSAP; ver «Menú drawer».
 
 **Pendientes:**
 
-- Menú drawer (diseño por definir).
 - Página completa del blog.
+- Conectar el envío del formulario de contacto a un servicio de email (TODO en
+  `lib/contact/actions.ts`).
+- Usar `ContactSection` en `/contact` (con `heading="h1"`); hoy esa página tiene un diseño provisional.
+- Contenido real de `/careers` y `/privacy` (hoy son páginas provisionales), con la política de
+  privacidad que enlaza el formulario.
 - Filtros de categorías en «Projects» (`CategoryFilter` ya tiene el estado).
+- Campo `hero.video` en el schema de Sanity (hoy solo existe en `lib/data/types.ts` y `content/homePage.ts`).
 - Resto de secciones y páginas.
 - Integración con Sanity, al final del proyecto.
 - Licencia web de Ashcroft, antes del lanzamiento.
@@ -35,8 +46,9 @@ efectos de hover/cursor se definen sección por sección: no añadirlos sin que 
 
 **Diseño:** Figma `Lucky-Mob-Studio-Master` (`b7gxQgO1mS50uozUfTLmKm`); el hero es el nodo `87:3`,
 sobre un frame de 1920×1080; «Introducing The Practice» es el nodo `91:38` (1920×774), «Projects» el
-`111:7` (1920×1586) y «Latest News» el `126:189` (1920×1026). El código de Figma es solo referencia
-visual: traducirlo a layout fluido, sin posiciones absolutas en píxeles.
+`111:7` (1920×1586), «Latest News» el `126:189` (1920×1026), «Contact» el `118:53` (1920×1030) y el
+footer el `129:24` (1920×686) y el drawer del menú el `131:115` (548×1080). El código de Figma es solo referencia visual: traducirlo a layout
+fluido, sin posiciones absolutas en píxeles.
 
 **Idiomas:** el sitio público está en inglés; el panel del Studio y la documentación, en español.
 
@@ -46,6 +58,7 @@ visual: traducirlo a layout fluido, sin posiciones absolutas en píxeles.
 - Tailwind CSS 4 (configuración en CSS con `@theme`, sin `tailwind.config`)
 - Sanity 7 + `next-sanity`, Studio embebido en `/studio` (preparado, aún sin conectar)
 - GSAP + `@gsap/react`, Lenis; Embla (`embla-carousel-react`) para carruseles
+- zod (`zod/mini`) para validar formularios: el mismo esquema en el navegador y en el servidor
 - `next/image` con el optimizador de Next (AVIF/WebP); `next/font`
 - ESLint 9, Prettier, pnpm. Node ≥ 22.21
 
@@ -79,14 +92,17 @@ src/
     api/revalidate/  webhook de Sanity (responde 503 sin CMS)
     api/draft-mode/  vista previa de Sanity (503 sin CMS)
   components/
-    layout/          Footer, Container, MenuButton, MenuProvider, PreviewMode
+    layout/          Footer (usa las imágenes de assets/), SideDrawer, Container, MenuButton, MenuProvider, PreviewMode
     ui/              componentes base reutilizables
-    sections/        secciones de página (home/Hero, IntroPractice, FeaturedProjects, LatestNews)
+    sections/        secciones de página (home/Hero, IntroPractice, FeaturedProjects, LatestNews;
+                     ContactSection, con sus campos en sections/contact)
     effects/         efectos interactivos aislados (ImageTrail, HoverReveal)
   lib/
     data/            ÚNICA fuente de datos de la UI: funciones y tipos
+    contact/         esquema zod y Server Action del formulario de contacto
     sanity/          cliente, queries, fetch, tipos e imágenes de Sanity (en espera)
     motion/          GSAP, Lenis, tokens de movimiento, reduced motion
+  assets/            imágenes de diseño importadas en código (fondo del footer)
   fonts/             tipografías (next/font)
   styles/globals.css design tokens
 sanity/
@@ -97,8 +113,9 @@ sanity/
 sanity.config.ts     configuración del Studio
 content/             contenido local: proyectos, portada, despacho, ajustes
 public/images/       fotos de ejemplo
+public/videos/hero/  video del hero, ya codificado (ver «Video del hero»)
 scripts/             image-manifest.mjs (pnpm images)
-projects/            fotografía original (no versionada)
+projects/            fotografía y video originales (no versionados; el del hero, en projects/hero)
 ```
 
 La sección del despacho es `/about` para no chocar con `/studio` del CMS.
@@ -110,13 +127,14 @@ La sección del despacho es `/about` para no chocar con `/studio` del CMS.
   la licencia y le faltan glifos de puntuación.
 - **Color:** además de la base oscura, `cream` (texto sobre fotos y fondos claros) y `butter`
   (botón de menú). Las secciones claras usan fondo `paper` (distinto de `cream`) y texto `rust`.
-  La sección de proyectos usa fondo `forest` y el enlace a todo lo ancho, `pine`.
+  La sección de proyectos usa fondo `forest` y el enlace a todo lo ancho, `pine`. «Contact» usa
+  `rust` con `ember` (etiquetas y líneas del formulario). Todo el texto del footer es `ink`.
 - **Ajuste óptico de Ashcroft:** Figma la dibuja algo más abajo que el navegador dentro de su línea.
-  En textos grandes, comparar con el diseño y compensar con `top` en `em` (ver `FeaturedProjects` y
-  `ProjectCard`).
-- **Sin navbar.** Solo `MenuButton`, fijo arriba a la derecha en todas las páginas. Su estado sale de
-  `useMenu()`; el drawer deberá usar `id="site-menu"` (sustituye al marcador oculto) y los enlaces
-  de `siteConfig.nav`. Las páginas sin hero usan `pt-page-top` para no quedar bajo el botón.
+  En textos grandes, comparar con el diseño y compensar con `top` en `em` (ver `FeaturedProjects`,
+  `ProjectCard` y `ContactSection`).
+- **Sin navbar.** Solo `MenuButton`, fijo arriba a la derecha en todas las páginas, que abre
+  `SideDrawer` (estado en `useMenu()`). Los enlaces salen de `getNavigation()`, la misma lista del
+  footer. Las páginas sin hero usan `pt-page-top` para no quedar bajo el botón.
 - Medidas fluidas como tokens con `clamp()` en `globals.css`.
 
 ## Modelo de contenido
@@ -127,11 +145,12 @@ La sección del despacho es `/about` para no chocar con `/studio` del CMS.
 - **Categorías** (lista cerrada): `conversion`, `new-houses`, `restorations-extensions`, `hotels`.
 - **Post** (noticia): `slug`, `title`, `date` (AAAA-MM-DD), `tags[]`, `cover`, `excerpt`. Solo existe
   como tipo y contenido placeholder (`content/posts.ts`); el schema de Sanity se creará con el blog.
-- **homePage** (documento único): `hero.heroImage` y `hero.heroProject` (referencia a `project`; de
-  ahí salen ubicación, nombre y enlace del pie de foto), e `intro.label` e `intro.paragraphs[]`.
+- **homePage** (documento único): `hero.heroImage`, `hero.video` (opcional: `sources[]` con `src`, `type` y `media`, y `poster`) y `hero.heroProject` (referencia a `project`; de
+  ahí salen ubicación, nombre y enlace del pie de foto), `intro.label` e `intro.paragraphs[]`, y `contactImage` (foto de la sección de contacto).
 - **aboutPage** (documento único): `title`, `intro`, `image`, `body`.
-- **siteSettings** (documento único): `tagline`, `contactEmail`, `phone`, `address`, `socialLinks[]`,
-  `seoTitle`, `seoDescription`, `ogImage`.
+- **siteSettings** (documento único): `tagline`, `contactEmail` (pie y sección de contacto),
+  `careersUrl`, `phone` (como se muestra), `phoneLink` (+441225337273, para `tel:`), `address` (una
+  línea), `instagramUrl`, `linkedinUrl`, `seoTitle`, `seoDescription`, `ogImage`.
 - Tipos auxiliares: `imageWithAlt` (imagen con hotspot y `alt` obligatorio) y `richText`.
 
 Para el cliente, el panel tiene solo cuatro secciones: Página de inicio, Proyectos, Página del
@@ -144,7 +163,8 @@ content/*.ts  →  src/lib/data/  →  páginas y componentes
 ```
 
 - `src/lib/data/index.ts`: `getProjects({ featured })`, `getProjectBySlug(slug)`, `getHomePage()`,
-  `getAboutPage()`, `getSiteSettings()`, `getProjectImages()`, `getCategories()`,
+  `getAboutPage()`, `getSiteSettings()`, `getNavigation()` (`content/navigation.ts`: menú y pie),
+  `getProjectImages()`, `getCategories()`,
   `getLatestPosts(limit)` (más recientes primero). Son async para que conectar Sanity no cambie su
   firma.
 - `src/lib/data/types.ts` replica los schemas campo a campo: si cambia uno, cambia el otro.
@@ -228,3 +248,55 @@ export function Example() {
   return <div ref={ref} />
 }
 ```
+
+## Footer
+
+- La imagen de fondo es `assets/footer-stone.jpg` (3840×1580). Desde 1280px se usa entera con `cover`
+  centrado: el monograma queda libre en el centro y el contenido va en las cuatro esquinas.
+- Por debajo de 1280px el fondo es `assets/footer-texture.jpg`, la franja izquierda de la misma foto
+  (sin monograma): con la foto entera y `cover`, el monograma se colaría en el fondo a partir de
+  ~800px y se vería duplicado junto al bloque central, que es un recorte cuadrado con máscara radial.
+- Las imágenes llevan `alt=""` y su capa `cream` al 15 % como en Figma. Al cambiar la foto, recortar
+  de nuevo la franja: debe terminar antes de donde empieza el monograma (x≈1380 de 3840).
+
+## Menú drawer
+
+- `SideDrawer` (en `(site)/layout.tsx`, dentro de `MenuProvider`) es el único consumidor de `MenuButton`:
+  `id="site-menu"`, `role="dialog"`, `aria-modal`. El layout le pasa los datos ya limpios (enlaces,
+  redes y contacto de `siteSettings`); los iconos de redes son `public/icons/*-butter.svg` (los del pie,
+  `instagram.svg` y `linkedin.svg`, son otros).
+- Mide 100% de ancho por debajo de 640px y `clamp(360px, 28.5vw, 600px)` desde ahí. Tamaños y huecos
+  verticales siguen a la altura (`svh`) y el texto de los enlaces también al ancho del panel (13cqi);
+  si aun así no cabe (móvil horizontal), el panel se desplaza por dentro (`data-lenis-prevent`).
+- Animación: una línea de tiempo en pausa para el panel y su contenido (play al abrir, reverse a
+  `timeScale(1.3)` al cerrar). El icono del botón tiene la suya, que arranca a la vez: dentro de la
+  misma, al cerrar la X empezaría a deshacerse casi medio segundo tarde. Con movimiento reducido:
+  fundido de 0.2s y el icono cambia de golpe.
+- El panel cerrado es `display: none` (inaccesible a teclado y lectores). Se usa display y no
+  `visibility` porque con movimiento reducido la regla global de transiciones retrasa un frame el
+  cambio de `visibility` y el foco inicial falla.
+- Abierto: Escape, clic fuera, clic en un enlace o cambio de ruta lo cierran; el foco se queda dentro
+  (panel + botón), empieza en el primer enlace y vuelve al botón; `lenis.stop()` y `overflow: hidden`
+  en el body bloquean la página. `html` lleva `scrollbar-gutter: stable` para que al desaparecer
+  su barra nada se mueva.
+- El botón se dibuja con tres líneas (no con `menu.svg`) para poder animarlas; miden lo mismo que el SVG.
+- En Figma la X del drawer está a 44px del borde derecho y el botón del hero a 49px: se mantiene el
+  botón donde está (49px a 1920) para que icono y X coincidan.
+
+## Video del hero
+
+- Original: `projects/hero/wbf_videohero.mp4` (1920×1080, 24 fps, 18 s, con audio). Se genera en
+  `public/videos/hero/`, sin audio: `hero-1080.mp4` (H.264, CRF 27, 1920 de ancho), `hero-720.mp4`
+  (H.264, CRF 26, 1280), `hero-1080.webm` (AV1, SVT-AV1 CRF 40 preset 6) y `hero-poster.jpg` (primer
+  fotograma). Todos con `-preset veryfast -movflags +faststart` los mp4. VP9 salía más grande y peor
+  que el H.264 con este material (hay grano); AV1 sí lo mejora.
+- `HeroMedia` (client) sirve siempre la foto `heroImage` (imagen LCP) y monta el `<video>` encima solo
+  si no hay movimiento reducido ni `saveData`. El video entra con un fundido de 0.6s al empezar a
+  reproducirse; si el autoplay se bloquea se queda la foto y el botón ofrece «Play».
+- La fuente se elige en JS según `media` (Chrome ignora `media` dentro de `<video>`): <1024px →
+  720p; ≥1024px → AV1/WebM y, si no lo soporta, mp4 1080. Al cruzar 1024px se remonta el `<video>`.
+  El `type` del WebM lleva el códec completo (`av01.0.08M.08`): con `codecs="av1"` Chrome lo descarta.
+- Se pausa fuera del viewport (IntersectionObserver) y vuelve a correr al regresar, salvo que la
+  persona lo haya pausado. El botón de pausa (44px, esquina inferior derecha, alineado con el título
+  del pie de foto) no existe cuando no hay video.
+- La foto de respaldo y el video deberían mostrar la misma escena para que el fundido no salte.
