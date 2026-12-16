@@ -18,6 +18,8 @@ next-env.d.ts
 # variables de entorno
 .env*
 !.env.example
+# Sin secretos: solo activa el modo presentación en el despliegue de revisión (ver CLAUDE.md).
+!.env.production
 
 # despliegue
 .vercel

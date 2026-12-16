@@ -345,8 +345,12 @@ Para enseñar el loader completo y varias veces seguidas, sin abrir incógnito. 
   sube a git, ver `.gitignore`) y reiniciar `pnpm dev`. Es una variable pública: Next la sustituye al
   compilar, así que con `pnpm build` hay que compilar con ella puesta y en un despliegue se define en
   las variables de entorno del proyecto antes de construir.
-- **Desactivar:** quitar la línea de `.env.local` (o ponerla en `false`) y reiniciar `pnpm dev`. En
-  producción no debe estar definida: `.env.example` la deja vacía.
+- **Desactivar:** quitar la línea de `.env.local` (o ponerla en `false`) y reiniciar `pnpm dev`.
+- **Despliegue de revisión (Vercel):** `.env.production` está en git con `NEXT_PUBLIC_LOADER_DEMO=true`, y
+  Next lo lee en cada `next build`, así que cada push a `main` sale en modo presentación sin tocar el
+  panel de Vercel. **Antes del lanzamiento hay que borrar `.env.production`** (y quitar `!.env.production`
+  del `.gitignore`) para que el sitio salga en modo normal. Una variable definida en Vercel, o en la
+  terminal, manda sobre el archivo.
 - **Qué cambia:** el loader dura 3 s como mínimo (tope de 5 s), sale en **cada** carga de página y no
   escribe `wbf:loader` en `sessionStorage`. La entrada se alarga para llenar el tiempo: el revelado del
   monograma pasa de 1.1 s a 1.7 s y la línea aparece en el segundo 1 y avanza lineal, sin depender de
