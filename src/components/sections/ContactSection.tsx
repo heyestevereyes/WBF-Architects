@@ -1,6 +1,5 @@
-import Link from 'next/link'
-
 import { ContentImage } from '@/components/ui/ContentImage'
+import { SiteLink } from '@/components/ui/SiteLink'
 import { getHomePage, getSiteSettings } from '@/lib/data'
 import { cleanText } from '@/lib/data/text'
 
@@ -45,9 +44,9 @@ export async function ContactSection({ heading: Heading = 'h2' }: ContactSection
             </p>
             <p>
               For job opportunities visit our{' '}
-              <Link href={cleanText(careersUrl)} className={link}>
+              <SiteLink href={cleanText(careersUrl)} className={link}>
                 careers page
-              </Link>
+              </SiteLink>
               .
             </p>
           </div>

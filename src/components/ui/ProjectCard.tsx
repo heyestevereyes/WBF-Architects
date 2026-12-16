@@ -1,10 +1,9 @@
-import Link from 'next/link'
-
 import { HoverReveal } from '@/components/effects/HoverReveal'
 import type { Project } from '@/lib/data/types'
 
 import { ContentImage } from './ContentImage'
 import { ProjectTitle } from './ProjectTitle'
+import { SiteLink } from './SiteLink'
 
 type ProjectCardProps = { project: Project; eager?: boolean }
 
@@ -14,7 +13,7 @@ export function ProjectCard({ project, eager }: ProjectCardProps) {
   return (
     // Contenedor de tamaño: el título escala con el ancho de la tarjeta (cqi).
     <article className="@container">
-      <Link href={`/projects/${project.slug}`} className="block focus-visible:outline-butter">
+      <SiteLink href={`/projects/${project.slug}`} className="block focus-visible:outline-butter">
         <div className="relative aspect-789/483">
           {project.hoverImages ? (
             <HoverReveal thumbnail={thumbnail} images={project.hoverImages} eager={eager} />
@@ -34,7 +33,7 @@ export function ProjectCard({ project, eager }: ProjectCardProps) {
         >
           {project.title}
         </ProjectTitle>
-      </Link>
+      </SiteLink>
     </article>
   )
 }

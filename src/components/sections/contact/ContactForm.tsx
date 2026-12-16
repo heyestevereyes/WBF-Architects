@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState, useTransition } from 'react'
 
+import { SiteLink } from '@/components/ui/SiteLink'
 import { sendContactMessage } from '@/lib/contact/actions'
 import {
   type ContactErrors,
@@ -145,13 +145,13 @@ export function ContactForm() {
               </span>
               <span>
                 I agree with WB&amp;F {/* En otra pestaña para no perder lo escrito. */}
-                <Link
+                <SiteLink
                   href="/privacy"
                   target="_blank"
                   className="underline underline-offset-2 focus-visible:outline-paper"
                 >
                   privacy policy
-                </Link>
+                </SiteLink>
               </span>
             </label>
             {errors.consent && (

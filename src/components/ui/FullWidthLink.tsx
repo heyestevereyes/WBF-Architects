@@ -1,5 +1,6 @@
-import Link from 'next/link'
 import type { CSSProperties } from 'react'
+
+import { SiteLink } from './SiteLink'
 
 type FullWidthLinkProps = {
   href: string
@@ -18,7 +19,7 @@ export function FullWidthLink({
   color = 'var(--color-butter)',
 }: FullWidthLinkProps) {
   return (
-    <Link
+    <SiteLink
       href={href}
       style={{ '--banner-bg': background, '--banner-fg': color } as CSSProperties}
       className="flex w-full items-center justify-center bg-(--banner-bg) px-wide-gutter py-banner-y text-center text-(--banner-fg) transition-colors duration-(--duration-fast) hover:bg-[color-mix(in_srgb,var(--banner-bg),white_8%)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--banner-fg)"
@@ -27,6 +28,6 @@ export function FullWidthLink({
       <span className="relative top-[0.1em] font-display text-banner font-light text-balance uppercase">
         {label}
       </span>
-    </Link>
+    </SiteLink>
   )
 }

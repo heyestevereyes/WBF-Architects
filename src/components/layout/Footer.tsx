@@ -1,9 +1,9 @@
 import Image from 'next/image'
-import Link from 'next/link'
 
 import stone from '@/assets/footer-stone.jpg'
 import texture from '@/assets/footer-texture.jpg'
 import { phoneHref } from '@/components/ui/ContactDetails'
+import { SiteLink } from '@/components/ui/SiteLink'
 import { cleanText } from '@/lib/data/text'
 import type { NavLink, SiteSettings } from '@/lib/data/types'
 import { siteConfig } from '@/lib/site'
@@ -68,9 +68,9 @@ export function Footer({
           <ul className="flex flex-wrap gap-x-[0.83em]">
             {navigation.map(({ label, href }) => (
               <li key={href}>
-                <Link href={href} className={link}>
+                <SiteLink href={href} className={link}>
                   {label}
-                </Link>
+                </SiteLink>
               </li>
             ))}
           </ul>
@@ -134,12 +134,12 @@ export function Footer({
           © {new Date().getFullYear()} {siteConfig.legalName}
         </p>
 
-        <Link
+        <SiteLink
           href="/privacy"
           className="inline-flex items-center justify-self-start text-footer-small font-medium underline decoration-from-font transition-opacity duration-[250ms] [grid-area:priv] [text-underline-position:from-font] hover:opacity-70 focus-visible:outline-ink max-xl:min-h-11 md:justify-self-end xl:self-end"
         >
           Privacy Policy
-        </Link>
+        </SiteLink>
       </div>
     </footer>
   )

@@ -1,10 +1,10 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
+import { SiteLink } from '@/components/ui/SiteLink'
 import type { NavLink } from '@/lib/data/types'
 import { gsap, useGSAP } from '@/lib/motion/gsap'
 import { useLenis } from '@/lib/motion/MotionProvider'
@@ -258,7 +258,7 @@ export function SideDrawer({ navigation, socials, contact }: Props) {
             <ul className="flex flex-col items-start gap-drawer-gap">
               {navigation.map(({ label, href }) => (
                 <li key={href} data-drawer-link>
-                  <Link
+                  <SiteLink
                     href={href}
                     onClick={close}
                     aria-current={isCurrent(href) ? 'page' : undefined}
@@ -268,7 +268,7 @@ export function SideDrawer({ navigation, socials, contact }: Props) {
                     <span className="block transition-transform duration-300 ease-out group-hover:translate-x-2 group-focus-visible:translate-x-2 motion-reduce:transition-none">
                       {label}
                     </span>
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>

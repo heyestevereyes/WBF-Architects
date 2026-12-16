@@ -252,13 +252,13 @@ export function Example() {
 
 ## Footer
 
-- La imagen de fondo es `assets/footer-stone.jpg` (1957×804, arenisca granulada de Figma). Desde 1280px se usa entera con `cover`
+- La imagen de fondo es `assets/footer-stone.jpg` (3840×1580). Desde 1280px se usa entera con `cover`
   centrado: el monograma queda libre en el centro y el contenido va en las cuatro esquinas.
 - Por debajo de 1280px el fondo es `assets/footer-texture.jpg`, la franja izquierda de la misma foto
-  (652×804, sin monograma): con la foto entera y `cover`, el monograma se colaría en el fondo a partir de
+  (sin monograma): con la foto entera y `cover`, el monograma se colaría en el fondo a partir de
   ~800px y se vería duplicado junto al bloque central, que es un recorte cuadrado con máscara radial.
 - Las imágenes llevan `alt=""` y su capa `cream` al 15 % como en Figma. Al cambiar la foto, recortar
-  de nuevo la franja: debe terminar antes de donde empieza el monograma (x≈705 de 1957, el 36 %; hoy la franja llega al 33 %).
+  de nuevo la franja: debe terminar antes de donde empieza el monograma (x≈1380 de 3840).
 
 ## Menú drawer
 
@@ -353,4 +353,13 @@ Para enseñar el loader completo y varias veces seguidas, sin abrir incógnito. 
   la carga real, hasta completarse a los 3 s desde el primer pintado. La salida (viaje del monograma y
   telón) es la misma. El tope y el aviso de JS tardío (`data-loader-late`, el doble para el `data-loaded`
   forzado) usan `maxDuration`.
+- **Enlaces a otras páginas apuntan a `#`:** el sitio se comparte para revisar solo la home, así que todo
+  enlace interno que no vaya a `/` (ni a un ancla) lleva `href="#"` y no navega. Siguen siendo enlaces en
+  todo lo demás: cursor, hover, foco, estilos y su `onClick` (el drawer se cierra), y el clic no mueve el
+  scroll. Afecta al drawer y al pie (Projects, The Practice, News, Contact, Privacy Policy), al pie de
+  foto del hero, a las tarjetas de proyecto (con su hover reveal), a «View All Projects», a «careers
+  page» y a «privacy policy» del formulario (sin `target="_blank"`). Home, las redes y `mailto:`/`tel:`
+  no cambian. Se hace con `ui/SiteLink` (`lib/presentation.ts`): **todo enlace nuevo debe usar
+  `SiteLink` en lugar de `next/link`** para respetarlo. Las URL escritas a mano (`/projects`…) siguen
+  abriéndose.
 - Todos los valores salen de `lib/motion/loaderConfig.ts`; para ajustar la demo se cambian ahí.

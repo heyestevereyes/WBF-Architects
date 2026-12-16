@@ -1,6 +1,5 @@
-import Link from 'next/link'
-
 import { Monogram } from '@/components/ui/Monogram'
+import { SiteLink } from '@/components/ui/SiteLink'
 import { ProjectTitle } from '@/components/ui/ProjectTitle'
 import { cleanText } from '@/lib/data/text'
 import type { HomePage } from '@/lib/data/types'
@@ -37,7 +36,7 @@ export function Hero({ heroImage, heroProject, video, tagline }: HeroProps) {
         </p>
       </div>
 
-      <Link
+      <SiteLink
         href={`/projects/${cleanText(heroProject.slug)}`}
         data-hero-intro
         className="relative row-start-3 mb-caption-y ml-caption-x flex max-w-[calc(100%-2*var(--spacing-caption-x))] flex-col gap-3 self-end justify-self-start text-white focus-visible:outline-cream"
@@ -49,7 +48,7 @@ export function Hero({ heroImage, heroProject, video, tagline }: HeroProps) {
         <ProjectTitle className="text-caption-title tracking-project">
           {heroProject.title}
         </ProjectTitle>
-      </Link>
+      </SiteLink>
     </section>
   )
 }
