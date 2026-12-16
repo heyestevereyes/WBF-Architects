@@ -30,13 +30,16 @@ export function Hero({ heroImage, heroProject, video, tagline }: HeroProps) {
 
       <div className="relative row-start-2 flex flex-col items-center gap-hero-gap px-5 text-cream">
         <h1>
-          <Monogram className="block w-monogram" />
+          <Monogram data-hero-monogram className="block w-monogram" />
         </h1>
-        <p className="text-center text-tagline">{tagline}</p>
+        <p data-hero-intro className="text-center text-tagline">
+          {tagline}
+        </p>
       </div>
 
       <Link
         href={`/projects/${cleanText(heroProject.slug)}`}
+        data-hero-intro
         className="relative row-start-3 mb-caption-y ml-caption-x flex max-w-[calc(100%-2*var(--spacing-caption-x))] flex-col gap-3 self-end justify-self-start text-white focus-visible:outline-cream"
       >
         <span className="flex flex-col gap-[3px]">

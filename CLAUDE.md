@@ -24,6 +24,7 @@ locales en `content/` y el sitio funciona sin ninguna variable de entorno.
   contacto; apilado por debajo de 1280px.
 - Menú drawer (`layout/SideDrawer`): panel lateral `pine` que abre el `MenuButton`, que se convierte en una X.
   Una línea de tiempo de GSAP; ver «Menú drawer».
+- Loader de pantalla completa (`layout/SiteLoader`): solo en la primera carga de la sesión; ver «Loader».
 
 **Pendientes:**
 
@@ -191,8 +192,8 @@ content/*.ts  →  src/lib/data/  →  páginas y componentes
 
 - Toda animación usa GSAP vía `useGSAP` con cleanup correcto; nada de CSS transitions para
   animaciones complejas.
-- Las animaciones solo usan `transform` y `opacity`. Excepción: `ImageTrail` anima además `filter`
-  (blur), porque es parte del efecto pedido. Los carruseles los mueve Embla, no GSAP; con reduced
+- Las animaciones solo usan `transform` y `opacity`. Excepciones: `ImageTrail` anima además `filter`
+  (blur) y el loader `clip-path` (revelado del monograma y telón), porque son parte del efecto pedido. Los carruseles los mueve Embla, no GSAP; con reduced
   motion las flechas saltan sin desplazamiento.
 - Toda interacción de hover tiene una alternativa para touch. Excepción: los efectos puramente
   decorativos (`ImageTrail`, `HoverReveal`) no se montan en táctil.
@@ -251,13 +252,13 @@ export function Example() {
 
 ## Footer
 
-- La imagen de fondo es `assets/footer-stone.jpg` (3840×1580). Desde 1280px se usa entera con `cover`
+- La imagen de fondo es `assets/footer-stone.jpg` (1957×804, arenisca granulada de Figma). Desde 1280px se usa entera con `cover`
   centrado: el monograma queda libre en el centro y el contenido va en las cuatro esquinas.
 - Por debajo de 1280px el fondo es `assets/footer-texture.jpg`, la franja izquierda de la misma foto
-  (sin monograma): con la foto entera y `cover`, el monograma se colaría en el fondo a partir de
+  (652×804, sin monograma): con la foto entera y `cover`, el monograma se colaría en el fondo a partir de
   ~800px y se vería duplicado junto al bloque central, que es un recorte cuadrado con máscara radial.
 - Las imágenes llevan `alt=""` y su capa `cream` al 15 % como en Figma. Al cambiar la foto, recortar
-  de nuevo la franja: debe terminar antes de donde empieza el monograma (x≈1380 de 3840).
+  de nuevo la franja: debe terminar antes de donde empieza el monograma (x≈705 de 1957, el 36 %; hoy la franja llega al 33 %).
 
 ## Menú drawer
 
@@ -300,3 +301,56 @@ export function Example() {
   persona lo haya pausado. El botón de pausa (44px, esquina inferior derecha, alineado con el título
   del pie de foto) no existe cuando no hay video.
 - La foto de respaldo y el video deberían mostrar la misma escena para que el fundido no salte.
+
+## Loader
+
+- Nodo de referencia: fondo `pine`, monograma WB&F `cream` centrado (`clamp(96px, 8vw, 160px)`) y, 32px
+  debajo, una línea `butter` de 1px (máx. 120px) que avanza con el progreso real.
+- Archivos: `lib/motion/loaderConfig.ts` (tiempos: `minDuration` 1600 ms y `maxDuration` 4000 ms; normal y
+  modo presentación), `layout/SiteLoader.tsx` (client, primer hijo de `MotionProvider` en `(site)/layout.tsx`) y
+  `layout/siteLoaderCritical.ts` (CSS crítico y script de `<head>`, seguros para servidor). El loader se
+  renderiza en el servidor y se pinta desde el primer fotograma gracias al CSS inline del `<head>`; hasta
+  que React hidrata es pine liso.
+- Solo la primera carga de la sesión: la clave `wbf:loader` de `sessionStorage` (en try/catch) la fija el
+  propio loader al terminar; el script del `<head>` pone `data-loaded` en `<html>` si ya existe y el CSS
+  oculta el loader (`display: none`) antes del primer pintado. Navegar dentro del sitio nunca lo vuelve a
+  mostrar.
+- Progreso real (no simulado): `document.fonts.ready`; la foto del hero cargada (solo en la home); y el
+  `canplay` del video si va a reproducirse (`HeroMedia` marca `data-blocked` si el autoplay falla, y
+  `data-hero-media` / `data-has-video` son los ganchos que lee el loader). Mínimo 1.6s contados desde el
+  primer pintado (la entrada nunca baja de 1.4s) y tope de 4s (`loaderConfig`).
+- Garantías del tope: si el JS llega tarde, el CSS añade `data-loader-late` a los 4s (fundido por CSS) y,
+  si el loader arranca pasados ~3s, sale con un fundido rápido en vez de la secuencia completa. A los 8s
+  `data-loaded` se fuerza pase lo que pase. Con JS desactivado, `loaderNoscriptCss` lo oculta.
+- Una sola línea de tiempo GSAP (pausada en el mínimo hasta que todo esté listo). Entrada: monograma con
+  `clip-path` de abajo arriba (1.1s `power3.inOut`), luego la línea (0.3s). Salida en la home: el
+  monograma viaja con x/y/scale hasta el del hero (`[data-hero-monogram]`, medido con
+  `getBoundingClientRect` y re-medido al redimensionar; aterriza a ≤0.05px) y el telón pine sube con
+  `clip-path` mientras aparecen los textos del hero (`[data-hero-intro]`, fundido + y 16→0). En otras
+  páginas solo sube el telón. Todos los lados de los `clip-path` llevan «%»: sin unidad en alguno, GSAP
+  interpola sin ella y el navegador descarta el valor (el revelado saltaría de golpe). El monograma y los textos del hero parten de `opacity: 0` (CSS crítico)
+  mientras dura el loader.
+- El fondo de `<html>` también es pine mientras el loader está activo (con `scrollbar-gutter: stable` el
+  hueco de la barra enseñaría el fondo oscuro de la página) y vuelve al de la página al abrirse el telón.
+- Bloqueo: `overflow: hidden` en el body por CSS + `lenis.stop()`; se libera con `lenis.start()` al
+  aterrizar. `role="status"` con texto `sr-only` y `aria-busy="true"` en `<main id="main">` mientras
+  está activo. El video del hero se reproduce por detrás.
+- Movimiento reducido: el monograma aparece sin `clip-path`, mínimo 1.6s y salida con un fundido de 0.4s.
+
+### Modo presentación (demos con el cliente)
+
+Para enseñar el loader completo y varias veces seguidas, sin abrir incógnito. No cambia el modo normal.
+
+- **Activar:** `NEXT_PUBLIC_LOADER_DEMO=true` en `.env.local` (ya está así en local; `.env.local` no se
+  sube a git, ver `.gitignore`) y reiniciar `pnpm dev`. Es una variable pública: Next la sustituye al
+  compilar, así que con `pnpm build` hay que compilar con ella puesta y en un despliegue se define en
+  las variables de entorno del proyecto antes de construir.
+- **Desactivar:** quitar la línea de `.env.local` (o ponerla en `false`) y reiniciar `pnpm dev`. En
+  producción no debe estar definida: `.env.example` la deja vacía.
+- **Qué cambia:** el loader dura 3 s como mínimo (tope de 5 s), sale en **cada** carga de página y no
+  escribe `wbf:loader` en `sessionStorage`. La entrada se alarga para llenar el tiempo: el revelado del
+  monograma pasa de 1.1 s a 1.7 s y la línea aparece en el segundo 1 y avanza lineal, sin depender de
+  la carga real, hasta completarse a los 3 s desde el primer pintado. La salida (viaje del monograma y
+  telón) es la misma. El tope y el aviso de JS tardío (`data-loader-late`, el doble para el `data-loaded`
+  forzado) usan `maxDuration`.
+- Todos los valores salen de `lib/motion/loaderConfig.ts`; para ajustar la demo se cambian ahí.

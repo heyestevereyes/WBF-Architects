@@ -6,6 +6,12 @@ import { MenuButton } from '@/components/layout/MenuButton'
 import { MenuProvider } from '@/components/layout/MenuProvider'
 import { PreviewMode } from '@/components/layout/PreviewMode'
 import { SideDrawer } from '@/components/layout/SideDrawer'
+import { SiteLoader } from '@/components/layout/SiteLoader'
+import {
+  loaderCriticalCss,
+  loaderHeadScript,
+  loaderNoscriptCss,
+} from '@/components/layout/siteLoaderCritical'
 import { phoneHref } from '@/components/ui/ContactDetails'
 import { fontDisplay, fontSans } from '@/fonts'
 import { MotionProvider } from '@/lib/motion/MotionProvider'
@@ -44,7 +50,19 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   ].flatMap(({ url, ...social }) => (url ? [{ ...social, href: cleanText(url) }] : []))
 
   return (
-    <html lang="en" className={`${fontSans.variable} ${fontDisplay.variable}`}>
+    // suppressHydrationWarning: el script del <head> añade data-loaded a <html> antes de hidratar.
+    <html
+      lang="en"
+      className={`${fontSans.variable} ${fontDisplay.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: loaderCriticalCss }} />
+        <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: loaderNoscriptCss }} />
+        </noscript>
+      </head>
       <body className="flex min-h-svh flex-col">
         <a
           href="#main"
@@ -53,6 +71,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <MotionProvider>
+          <SiteLoader />
           <MenuProvider>
             <MenuButton />
             <SideDrawer

@@ -25,7 +25,8 @@ export function HeroMedia({ image, video, sizes }: Props) {
   const saveData = useSaveData()
 
   return (
-    <div className="absolute inset-0">
+    // SiteLoader consulta estos atributos para saber qué esperar antes de abrir el telón.
+    <div data-hero-media data-has-video={video ? '' : undefined} className="absolute inset-0">
       <ContentImage image={image} fill eager sizes={sizes} />
       {video && !reducedMotion && !saveData && <HeroVideoLayer video={video} />}
     </div>
@@ -91,7 +92,11 @@ function HeroVideoLayer({ video }: { video: HeroVideo }) {
     }
     element.play().catch((error: unknown) => {
       // Autoplay bloqueado (p. ej. ahorro de batería en iOS): se queda la foto y el botón ofrece "Play".
-      if (error instanceof DOMException && error.name === 'NotAllowedError') setPaused(true)
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        // SiteLoader lo lee: con el autoplay bloqueado el video nunca llegará a `canplay`.
+        element.dataset.blocked = 'true'
+        setPaused(true)
+      }
     })
   }, [key, paused, inView])
 
