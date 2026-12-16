@@ -35,9 +35,9 @@ export const homePage: HomePage = {
       'Director and principal architect, Mark Watson, leads a team of eight individuals, with particular expertise working on listed properties and building in sensitive areas.',
     ],
   },
-  // Recorte 960×1030 de la foto del diseño de Figma, con su mismo encuadre.
+  // Recorte de la foto del diseño de Figma con su mismo encuadre (794×852: es todo lo que da la fuente).
   contactImage: image(
-    '/images/site/contact.jpg',
-    'Architects reviewing sketches and material samples at the studio',
+    '/images/site/contact-architect-sketch.jpg',
+    'An architect sketching over a site plan with a pencil',
   ),
 }
